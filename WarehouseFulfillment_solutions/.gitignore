@@ -1,0 +1,6 @@
+target/
+.exam-start
+.exam-history
+.idea/
+.vscode/
+*.iml

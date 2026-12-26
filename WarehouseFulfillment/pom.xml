@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.warehouse</groupId>
+    <artifactId>warehouse-fulfillment</artifactId>
+    <version>1.0.0</version>
+    <name>Warehouse Order Fulfillment</name>
+    <description>Order fulfillment service - a debugging exam</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <start-class>com.warehouse.WarehouseApplication</start-class>
+        <!-- The grader run from the UI builds into target/grader so it never touches the running app's classes. -->
+        <build.dir>target</build.dir>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- Restarts the app when the compiled classes change (dev only, never packaged). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <directory>${project.basedir}/${build.dir}</directory>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- The grader reports a score; failing tests are part of the exam, not a broken build. -->
+                    <testFailureIgnore>true</testFailureIgnore>
+                    <trimStackTrace>true</trimStackTrace>
+                    <printSummary>false</printSummary>
+                    <workingDirectory>${project.basedir}</workingDirectory>
+                    <systemPropertyVariables>
+                        <grader.tsv>${project.build.directory}/grader-results.tsv</grader.tsv>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

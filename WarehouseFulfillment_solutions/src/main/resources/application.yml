@@ -1,0 +1,73 @@
+# Warehouse Order Fulfillment - Spring Boot configuration.
+# The "dev" profile (the default) adds the debugging tools: live recompile, test runner, exam timer, console.
+
+spring:
+  application:
+    name: warehouse-fulfillment
+  profiles:
+    default: dev
+  main:
+    banner-mode: off
+  devtools:
+    add-properties: false
+    livereload:
+      enabled: false
+    restart:
+      # Restart only when the live-reload watcher has compiled your code successfully
+      # (it touches target/classes/.reloadtrigger), not on every class file an IDE writes.
+      trigger-file: .reloadtrigger
+      poll-interval: 700ms
+      quiet-period: 500ms
+
+server:
+  # 8780 unless it is taken (then the next free port; see WarehouseApplication), or start --port N
+  port: 8780
+  error:
+    include-message: always
+
+logging:
+  level:
+    root: WARN
+    com.warehouse: INFO
+    org.springframework.boot.web: INFO
+
+# The demo world the UI starts with (and goes back to on "Reset data").
+warehouse:
+  demo:
+    start: 2026-11-23T10:00:00      # a Monday
+    warehouses:
+      - { id: W1, name: North,   x: 0,   y: 0 }
+      - { id: W2, name: Central, x: 100, y: 0 }
+      - { id: W3, name: South,   x: 300, y: 0 }
+    products:
+      - { sku: A, name: Mug,   weight-grams: 500 }
+      - { sku: B, name: Lamp,  weight-grams: 2000 }
+      - { sku: C, name: Chair, weight-grams: 6000 }
+      - { sku: D, name: Rug,   weight-grams: 4000 }
+      - { sku: E, name: Desk,  weight-grams: 12000 }
+    stock:
+      - { warehouse: W1, sku: A, quantity: 20,  aisle: 1, shelf: 1 }
+      - { warehouse: W1, sku: B, quantity: 5,   aisle: 4, shelf: 2 }
+      - { warehouse: W1, sku: C, quantity: 4,   aisle: 2, shelf: 3 }
+      - { warehouse: W1, sku: D, quantity: 4,   aisle: 2, shelf: 1 }
+      - { warehouse: W1, sku: E, quantity: 0,   aisle: 9, shelf: 1 }
+      - { warehouse: W2, sku: A, quantity: 50,  aisle: 3, shelf: 2 }
+      - { warehouse: W2, sku: B, quantity: 10,  aisle: 1, shelf: 4 }
+      - { warehouse: W2, sku: C, quantity: 6,   aisle: 5, shelf: 1 }
+      - { warehouse: W2, sku: D, quantity: 6,   aisle: 5, shelf: 2 }
+      - { warehouse: W2, sku: E, quantity: 2,   aisle: 8, shelf: 1 }
+      - { warehouse: W3, sku: A, quantity: 300, aisle: 2, shelf: 2 }
+      - { warehouse: W3, sku: B, quantity: 20,  aisle: 6, shelf: 1 }
+      - { warehouse: W3, sku: C, quantity: 0,   aisle: 7, shelf: 1 }
+      - { warehouse: W3, sku: D, quantity: 0,   aisle: 7, shelf: 2 }
+      - { warehouse: W3, sku: E, quantity: 3,   aisle: 4, shelf: 4 }
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+logging:
+  level:
+    root: WARN
+    com.warehouse: WARN

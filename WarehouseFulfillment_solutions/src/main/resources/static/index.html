@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warehouse Fulfillment · Dev</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">WF</span>
+      <div>
+        <div class="brand-title">Warehouse Fulfillment</div>
+        <div class="brand-sub">debug environment</div>
+      </div>
+    </div>
+
+    <div class="top-cards">
+      <div class="top-card" title="Exam countdown (60:00)">
+        <div class="top-label">EXAM TIME</div>
+        <div id="timer" class="timer">60:00</div>
+        <div id="timer-sub" class="top-sub">not started</div>
+      </div>
+      <div class="top-card" title="Latest test score">
+        <div class="top-label">SCORE</div>
+        <div id="score" class="score">--</div>
+        <div class="bar"><div id="score-bar"></div></div>
+      </div>
+      <div class="top-card" title="Simulated time inside the system">
+        <div class="top-label">SYSTEM CLOCK</div>
+        <div id="sim-clock" class="sim-clock">--</div>
+        <div id="sim-day" class="top-sub"></div>
+      </div>
+      <div class="top-card wide" title="The Spring Boot app runs your code and restarts when you save a file">
+        <div class="top-label">SPRING BOOT APP</div>
+        <div><span id="backend-pill" class="pill">starting</span> <span id="debug-pill" class="pill muted"></span></div>
+        <div class="top-actions">
+          <button id="btn-restart" class="btn small">Restart app</button>
+          <button id="btn-reset-world" class="btn small">Reset data</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <nav class="tabs">
+    <a href="#dashboard" data-page="dashboard">Dashboard</a>
+    <a href="#order" data-page="order">Place order</a>
+    <a href="#orders" data-page="orders">Orders</a>
+    <a href="#restock" data-page="restock">Backorders &amp; restock</a>
+    <a href="#clock" data-page="clock">Clock</a>
+    <a href="#tests" data-page="tests">Tests</a>
+    <a href="#console" data-page="console">Console</a>
+    <a href="#help" data-page="help">Help</a>
+  </nav>
+
+  <main>
+    <!-- ======================================================= DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <div class="grid-3">
+        <div class="card stat"><div class="stat-label">Orders</div><div id="stat-orders" class="stat-value">0</div><div id="stat-orders-sub" class="muted small"></div></div>
+        <div class="card stat"><div class="stat-label">Backorders</div><div id="stat-backorders" class="stat-value">0</div><div class="muted small">waiting for stock</div></div>
+        <div class="card stat"><div class="stat-label">Next to pick</div><div id="stat-next" class="stat-value">—</div><div id="stat-next-sub" class="muted small">PRIME first, then oldest</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Inventory</h2><span class="muted small">available = on hand − reserved</span></div>
+        <div id="inventory"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Activity</h2><span class="muted small">what the system did, newest first</span></div>
+        <ol id="events" class="events"></ol>
+      </div>
+    </section>
+
+    <!-- ======================================================= PLACE ORDER -->
+    <section id="page-order" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Place an order</h2>
+          <form id="order-form">
+            <label class="field">Customer location (km)
+              <div class="row">
+                <input id="cx" type="number" value="10" title="x"> <input id="cy" type="number" value="0" title="y">
+              </div>
+            </label>
+            <div class="presets" id="location-presets"></div>
+            <label class="field">Priority
+              <select id="priority"><option>STANDARD</option><option>PRIME</option></select>
+            </label>
+            <div class="field">Lines
+              <div id="lines"></div>
+              <button type="button" id="add-line" class="btn small">+ Add line</button>
+            </div>
+            <button class="btn primary" type="submit">Place order</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Result</h2>
+          <div id="order-result" class="muted">Place an order to see how it is allocated.</div>
+          <h3>Warehouses</h3>
+          <div id="warehouse-map"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= ORDERS -->
+    <section id="page-orders" class="page">
+      <div class="grid-orders">
+        <div class="card">
+          <div class="card-head"><h2>Orders</h2><span class="muted small">click a row</span></div>
+          <div id="orders-table"></div>
+        </div>
+        <div class="card">
+          <div id="order-detail" class="muted">Select an order.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= RESTOCK -->
+    <section id="page-restock" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Restock</h2>
+          <form id="restock-form">
+            <div class="row">
+              <label class="field">Warehouse <select id="rs-warehouse"></select></label>
+              <label class="field">SKU <select id="rs-sku"></select></label>
+              <label class="field">Quantity <input id="rs-qty" type="number" min="1" value="5"></label>
+            </div>
+            <button class="btn primary" type="submit">Restock</button>
+          </form>
+          <div id="restock-result" class="muted small" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Backorders</h2><span class="muted small">retried oldest first after every restock</span></div>
+          <div id="backorders"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Inventory</h2>
+        <div id="inventory-2"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= CLOCK -->
+    <section id="page-clock" class="page">
+      <div class="card">
+        <h2>System clock</h2>
+        <p class="muted">The system uses a simulated clock. Allocation time decides the ship date (cutoff 14:00, Monday–Friday). Set the clock, then place an order.</p>
+        <div class="clock-now"><span id="clock-big">--</span> <span id="clock-day" class="pill"></span></div>
+        <div class="row">
+          <input id="clock-input" type="datetime-local" step="60">
+          <button id="clock-set" class="btn primary">Set clock</button>
+        </div>
+        <div class="presets" id="clock-presets"></div>
+        <div class="presets">
+          <button class="btn small" data-shift="60">+1 hour</button>
+          <button class="btn small" data-shift="1440">+1 day</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= TESTS -->
+    <section id="page-tests" class="page">
+      <div class="card">
+        <div class="card-head">
+          <h2>System test</h2>
+          <div class="row">
+            <button id="btn-run-tests" class="btn primary big">Run tests</button>
+            <button id="btn-exam-start" class="btn">Start exam clock</button>
+            <button id="btn-exam-reset" class="btn">Reset exam clock</button>
+          </div>
+        </div>
+        <p class="muted small">Runs <code>mvnw test</code>: compiles your latest saved code and runs the 33 JUnit grader tests (about 10&ndash;20 s). Shortcut: Ctrl+Enter.</p>
+        <div id="test-summary" class="muted">No run yet.</div>
+      </div>
+      <div class="card"><div id="test-results"></div></div>
+      <div class="grid-2">
+        <div class="card"><h2>Run history</h2><div id="test-history" class="muted small">No runs yet.</div></div>
+        <div class="card"><h2>Full report</h2><pre id="test-output" class="code">—</pre></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= CONSOLE -->
+    <section id="page-console" class="page">
+      <div class="card">
+        <div class="card-head">
+          <h2>Console</h2>
+          <div class="row">
+            <label class="small"><input type="checkbox" id="console-follow" checked> follow</label>
+            <button id="console-clear" class="btn small">Clear view</button>
+          </div>
+        </div>
+        <p class="muted small">Recompiles, restarts, the Spring Boot log and anything your code prints with <code>System.out.println</code>.</p>
+        <pre id="console" class="code console"></pre>
+      </div>
+    </section>
+
+    <!-- ======================================================= HELP -->
+    <section id="page-help" class="page">
+      <div class="card prose">
+        <h2>How to debug with this environment</h2>
+        <ol>
+          <li><b>Find a failing behaviour.</b> Run the tests (Tests tab), or use the system: place an order, cancel it, pack it, check the inventory.</li>
+          <li><b>Reproduce it here.</b> Set up the exact situation from the failing test with the forms (location, quantities, clock).</li>
+          <li><b>Put a breakpoint in your IDE.</b> Either start the app from the IDE with <b>Debug</b> on <code>WarehouseApplication</code>, or attach the IDE to <code>localhost:5005</code> when you used <code>start.cmd</code> (see <code>docs/DEV_ENVIRONMENT.md</code>). Then repeat the action in the browser: the IDE stops on your breakpoint.</li>
+          <li><b>Or print.</b> <code>System.out.println(...)</code> in your code shows up on the Console tab.</li>
+          <li><b>Fix and save.</b> The app recompiles and restarts by itself (Spring DevTools; the APP pill shows it). An attached debugger stays attached. If your code does not compile, a red banner shows the compiler error and the previous version keeps running.</li>
+          <li><b>Confirm.</b> Repeat the action, then run the tests again.</li>
+        </ol>
+        <p>A restart resets the data to the demo world. Use <b>Reset data</b> any time to start clean. The rules the code must follow are in <code>docs/SYSTEM_DESIGN.md</code>.</p>
+        <h3>The demo world</h3>
+        <div id="help-world"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>
